@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { BrandMark } from './BrandMark';
 
 interface ChatLauncherProps {
   isOpen: boolean;
@@ -42,7 +41,8 @@ export const ChatLauncher: React.FC<ChatLauncherProps> = ({ isOpen, onClick }) =
           onClick={onClick}
           aria-label="Open ContexQ Intelligence Assistant"
         >
-          <BrandMark size={28} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/chatbot-robot.svg" alt="" width={140} height={100} />
         </button>
       )}
     </>

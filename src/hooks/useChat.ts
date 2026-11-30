@@ -20,6 +20,7 @@ export function useChat(chatService: ChatService = defaultChatService) {
   const [showHandover, setShowHandover] = useState<boolean>(false);
   const [unreadCount, setUnreadCount] = useState<number>(1); // 1 initial prompt to attract attention
   const conversationIdRef = useRef<string>(generateConversationId());
+  const missesRef = useRef(0);
   // "Book a meeting": after the button is clicked the next message is read as the visitor's email
   const [awaitingMeetingEmail, setAwaitingMeetingEmail] = useState<boolean>(false);
 
@@ -64,6 +65,7 @@ export function useChat(chatService: ChatService = defaultChatService) {
     setShowHandover(false);
     setAwaitingMeetingEmail(false);
     conversationIdRef.current = generateConversationId();
+    missesRef.current = 0;
   }, []);
 
   const addAssistantMessage = useCallback((content: string) => {
@@ -130,7 +132,9 @@ export function useChat(chatService: ChatService = defaultChatService) {
           role: m.sender,
           content: m.content
         }));
-        const response = await chatService.sendMessage(trimmed, conversationIdRef.current, history);
+        const response = await chatService.sendMessage(trimmed, conversationIdRef.current, history, missesRef.current);
+        // Count questions in a row the assistant could not really answer; after it offers the team, start again.
+        missesRef.current = response.unanswered && !response.offeredTeam ? missesRef.current + 1 : 0;
 
         const assistantMessage: Message = {
           id: `bot-${Date.now() + 1}`,

@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     return reply('Invalid request.', 400);
   }
 
-  const { message, history } = (body ?? {}) as { message?: unknown; history?: unknown };
+  const { message, history, misses } = (body ?? {}) as { message?: unknown; history?: unknown; misses?: unknown };
   if (typeof message !== 'string' || !message.trim()) {
     return reply('Please type a question.', 400);
   }
@@ -63,6 +63,8 @@ export async function POST(req: Request) {
         .map((h) => ({ role: h.role, content: h.content.slice(0, MAX_HISTORY_CHARS) }))
     : [];
 
-  const answer = await generateAnswer(message.trim(), turns);
+  // Questions in a row the assistant could not really answer (counted in the browser).
+  const missCount = typeof misses === 'number' && Number.isFinite(misses) ? Math.min(Math.max(0, Math.floor(misses)), 10) : 0;
+  const answer = await generateAnswer(message.trim(), turns, missCount);
   return NextResponse.json(answer);
 }

@@ -56,7 +56,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, isLoading, 
 
       {/* Next.js Link keeps the chat open while the page changes */}
       <p className="cqc-consent">
-        By chatting, you agree to our <Link href="/privacy-policy">Privacy Policy</Link>.
+        By chatting, you agree to the ContexQ <Link href="/privacy-policy">Privacy Policy</Link>.
       </p>
     </div>
   );

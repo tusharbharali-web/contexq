@@ -4,6 +4,13 @@
  * wording still finds the right knowledge base section. Keep entries lowercase.
  * Add to this list when the search test (npm run kb:eval) shows a miss.
  */
+/** Questions about whether the chat keeps what the visitor types. */
+export const CHAT_PRIVACY_Q =
+  /\b(track(ing|ed|s)?|monitor(ing|ed)?|spy(ing)?|cookies?|record(ing)? me|watching me|collect(ing)? (my )?data|my (data|information|ip|location)|private|privacy|confidential|save what i type|chat history|this (chat|conversation)|record(ed|ing)? (this|the|our|my) (chat|conversation)|(stor|sav|keep|record|log)(e|es|ed|ing|s)? (my |the |our |these |this |your |what i )?(messages?|chats?|conversations?|questions|type|write|say))\b/;
+/** Questions about who ContexQ's customers are. */
+export const CUSTOMERS_Q =
+  /\b((who|which) (are|is) (your|contexq'?s?) (customers?|clients?)|(your|contexq'?s?) (customers?|clients?)|who (uses|use|works? with) (you|contexq)|(any|existing|current|big|major) (customers?|clients?)|customer (list|base|stor(y|ies))|case stud(y|ies)|references?|success stor(y|ies)|track record|portfolio|showcase|clientele|who trusts|(companies|organi[sz]ations|businesses|brands|banks) (do |that )?(you )?(work(ed)? with|serve|have worked with)|(have|did) you (worked|work) with|(worked|working) with (any|which|whom)|past (work|projects)|work (you'?ve|you have) done)\b/;
+
 export const SYNONYMS: [RegExp, string][] = [
   // Company and people
   [/\b(ceo|founder|founders|co-?founder|who (runs|leads|started|founded|owns)|leadership|management|boss)\b/, 'team founder leadership chief executive'],
@@ -19,7 +26,15 @@ export const SYNONYMS: [RegExp, string][] = [
   [/\b(how (big|large)|how many (people|employees|staff)|team size|headcount|employees|staff)\b/, 'colleagues full-time team nationalities'],
   [/\b(train(ing)?( ai)? models?|use (our|my|customer) data|data (is |be )?used for)\b/, 'train outside models data never used principles'],
   [/\b(law|laws|jurisdiction|governing|governed|courts?)\b/, 'governed laws singapore courts'],
-  [/\b(how long|remember|retention|retain|kept|keep)\b/, 'kept months retained period'],
+  // data retention only ("how long does a PoV take" must not match the privacy policy)
+  [/\b(how long (do|will|does) (you|contexq|it) (keep|store|retain|hold)|remember|retention|retain|kept)\b/, 'kept months retained period'],
+  // Common visitor questions (knowledge-base/company/common-questions.md)
+  [/\b(working hours|office hours|business hours|opening hours|open on|timings?|time ?zone|available when|when are you open)\b/, 'office hours monday friday singapore time'],
+  [/\b(mid-?sized?|small|medium|sme|smes|startup|start-up|enterprise|company size|size of (our|my) (company|business)|suitable for|right for (us|me|my|our)|fit for)\b/, 'company size suitable mid-sized enterprise use case'],
+  [/\b(tech(nology)? stack|technolog(y|ies)|tools|built (on|with)|under the hood|what (ai|models?))\b/, 'technology graph ai knowledge graphs entity resolution machine learning'],
+  [/\b(proof of value|pov|pilot|trial|poc|proof of concept)\b/, 'proof of value pov scoping weeks'],
+  [CHAT_PRIVACY_Q, 'chat private save messages privacy'],
+  [CUSTOMERS_Q, 'customers organisations government tata customer stories'],
 
   // Platform
   [/\b(sarasw|platform|product|how does (it|contexq) work|architecture)\b/, 'platform sarasw resolve infer explain'],

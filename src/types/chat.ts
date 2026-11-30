@@ -10,6 +10,10 @@ export interface ChatResponse {
   message: string;
   sources?: ChatSource[];
   needsHumanHandover?: boolean;
+  /** The assistant could not really answer from the knowledge base (used to count misses). */
+  unanswered?: boolean;
+  /** This reply asked whether the visitor would like to talk to the team. */
+  offeredTeam?: boolean;
 }
 
 export interface Message {
@@ -50,7 +54,8 @@ export interface ChatService {
   sendMessage(
     message: string,
     conversationId: string,
-    history?: ChatHistoryTurn[]
+    history?: ChatHistoryTurn[],
+    misses?: number
   ): Promise<ChatResponse>;
 }
 

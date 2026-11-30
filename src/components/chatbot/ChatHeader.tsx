@@ -19,7 +19,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ onReset, onMinimize, onC
       </div>
       <div>
         <h2 className="cqc-title">ContexQ Assistant</h2>
-        <p className="cqc-subtitle">Ask about our platform</p>
       </div>
     </div>
 
