@@ -19,10 +19,15 @@ const hits = new Map<string, number[]>();
 function rateLimited(ip: string): boolean {
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (hits.size > 5000) hits.clear();
+  // Only accepted messages count, so a burst of blocked ones does not keep extending the wait.
+  if (recent.length >= RATE_LIMIT) {
+    hits.set(ip, recent);
+    return true;
+  }
   recent.push(now);
   hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length > RATE_LIMIT;
+  return false;
 }
 
 function reply(message: string, status: number, needsHumanHandover = false) {

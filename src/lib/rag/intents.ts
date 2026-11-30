@@ -18,9 +18,15 @@ const HUMAN =
   /\b(speak|talk|chat) (to|with) (a |an |someone|somebody|a real |your |the )?(human|person|agent|representative|sales|team|someone|somebody)\b|\b(call me|call me back|contact me|reach me|get in touch with me|request a callback|callback)\b/i;
 // Any mention of a demo or walkthrough ("demo", "can I see the demo", "demo please") is a demo request.
 const MEETING =
-  /\b(demos?|walk-?through|product tour)\b|\b(book|schedule|arrange|set up|setup|request|want|need|like) (a |an )?(meeting|call|session)\b|\b(meet (with )?(you|your team))\b/i;
+  /\b(demos?|walk-?through|product tour)\b|\b(show|walk) (me|us) (the |your |how )?(product|platform|tool|software|sarasw|it works)\b|\bsee (the |your )?(product|platform|sarasw) (in action|live|working)\b|\b(free )?trial\b|\b(book|schedule|arrange|set up|setup|request|want|need|like) (a |an )?(meeting|call|session)\b|\b(meet (with )?(you|your team))\b/i;
 const PRICING =
   /\b(pric(e|es|ing)|quote|quotation|subscription fee|licen[cs](e|ing) (fee|cost)|how much (does|do|would|will|is) (it|this|contexq|the platform|sarasw|your (platform|product|solution))( cost)?|what does (it|contexq|the platform) cost|cost of (contexq|the platform|sarasw))\b/i;
+
+// "Is HSBC your customer?" / "Do you work with Tata?": a yes/no about one named company.
+const NAMED_CUSTOMER =
+  /\b(?:is|are)\s+(.{2,40}?)\s+(?:one of\s+)?(?:your|a|an|contexq'?s?)\s+(?:customers?|clients?)\b|\bdo(?:es)?\s+(?:you|contexq)\s+(?:work with|serve)\s+(.{2,40}?)(?:\s+as a (?:customer|client))?\s*\??$/i;
+// Generic groups ("do you work with banks?") are questions about sectors, not about one named company.
+const GENERIC_WHO = /^(any|a|an|the|some|other|big|large|small|mid-?sized?|global|local)?\s*(banks?|insurers?|insurance|telcos?|telecoms?|governments?|government agencies|public sector|manufacturers?|retailers?|companies|organi[sz]ations|businesses|enterprises|startups?|smes?|clients|customers|people|it|this|that|you|them)$/i;
 
 /** Approved, fixed answer about customers (the model never words this one). */
 export const CUSTOMERS_LINK = 'Read more on our [Customer Stories](/customer-stories/trading) page.';
@@ -52,6 +58,19 @@ export function answerWithoutModel(message: string, lastAssistant?: string): Cha
     if (NO.test(m)) {
       return { message: 'No problem. Feel free to ask me anything else about ContexQ.' };
     }
+  }
+
+  const named = m.match(NAMED_CUSTOMER);
+  const namedWho = named ? (named[1] || named[2] || '').trim().replace(/[?.!]+$/, '') : '';
+  if (named && namedWho && !GENERIC_WHO.test(namedWho)) {
+    const who = namedWho;
+    const isTata = /tata/i.test(who);
+    return {
+      message: isTata
+        ? 'Yes, we have worked with Tata International, providing KYC forensic intelligence and enhanced due diligence on a large deal.\n\n' + CUSTOMERS_LINK
+        : `We only name organisations that have agreed to be featured publicly, so we cannot confirm or rule out whether ${who} works with us. Our published work includes banks, trading companies such as Tata International, manufacturers and government agencies.\n\n${CUSTOMERS_LINK}`,
+      sources: [{ title: 'Customer Stories', category: 'Customers', url: '/customer-stories/trading' }],
+    };
   }
 
   // A question only about customers gets the fixed answer; a combined question ("... and how long ...") goes to the model.

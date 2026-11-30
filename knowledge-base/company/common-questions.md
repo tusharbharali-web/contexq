@@ -38,7 +38,7 @@ A typical PoV has five steps:
 3. Build: clean the data, resolve entities and build the connected network.
 4. Review: walk through the findings and their evidence with your team.
 5. Results: a summary of the value found and a recommended path to production.
-A PoV usually takes about 4 to 8 weeks, depending on the scope, data access and how quickly the data can be shared. To discuss a PoV for your organisation, talk to the ContexQ team.
+A PoV usually takes about 4 to 8 weeks, depending on the scope, data access and how quickly the data can be shared. Getting started is quick because the platform works with the data and systems you already have; after a successful PoV, a production rollout for one use case typically takes a few months, depending on integrations, data volumes and your internal approvals. To discuss a PoV for your organisation, talk to the ContexQ team.
 
 ## Is this chat private? Do you save what I type?
 
@@ -56,3 +56,7 @@ You can read more on our [Customer Stories](/customer-stories/trading) page.
 ## Are you tracking me? Do you use cookies or collect my data?
 
 This chat does not track you: your questions are used only to answer you and are not saved or linked to you. The website itself uses only necessary cookies until you choose otherwise in the cookie banner. Analytics and marketing cookies (such as Google Analytics, Microsoft Clarity and Leadfeeder) are set only if you accept them, and you can change your choice at any time with the "Cookie settings" link at the bottom of every page. More detail is in our [Cookie Policy](/cookie-policy) and [Privacy Policy](/privacy-policy).
+
+## Can you see my IP address?
+
+Like every website, our servers receive your IP address when your browser connects, so pages can be delivered and abuse (such as too many messages in a short time) can be blocked. The chat assistant does not see or show your IP address and does not save it with your messages. If you choose to request a callback, we use it to estimate your general location and company so your request reaches the right team. Details are in our [Privacy Policy](/privacy-policy).

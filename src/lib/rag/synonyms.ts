@@ -9,7 +9,11 @@ export const CHAT_PRIVACY_Q =
   /\b(track(ing|ed|s)?|monitor(ing|ed)?|spy(ing)?|cookies?|record(ing)? me|watching me|collect(ing)? (my )?data|my (data|information|ip|location)|private|privacy|confidential|save what i type|chat history|this (chat|conversation)|record(ed|ing)? (this|the|our|my) (chat|conversation)|(stor|sav|keep|record|log)(e|es|ed|ing|s)? (my |the |our |these |this |your |what i )?(messages?|chats?|conversations?|questions|type|write|say))\b/;
 /** Questions about who ContexQ's customers are. */
 export const CUSTOMERS_Q =
-  /\b((who|which) (are|is) (your|contexq'?s?) (customers?|clients?)|(your|contexq'?s?) (customers?|clients?)|who (uses|use|works? with) (you|contexq)|(any|existing|current|big|major) (customers?|clients?)|customer (list|base|stor(y|ies))|case stud(y|ies)|references?|success stor(y|ies)|track record|portfolio|showcase|clientele|who trusts|(companies|organi[sz]ations|businesses|brands|banks) (do |that )?(you )?(work(ed)? with|serve|have worked with)|(have|did) you (worked|work) with|(worked|working) with (any|which|whom)|past (work|projects)|work (you'?ve|you have) done)\b/;
+  /\b((who|which) (are|is) (your|contexq'?s?) (customers?|clients?)|(your|contexq'?s?) (customers?|clients?)|who (uses|use|works? with) (you|contexq)|(any|existing|current|big|major) (customers?|clients?)|customer (list|base|stor(y|ies))|case stud(y|ies)|references?|success stor(y|ies)|track record|portfolio|showcase|clientele|who trusts|(trust|trusts|rely on|relies on|depend on) (you|contexq)|(companies|organi[sz]ations|banks|businesses|clients) (use|using|rely on) (you|contexq)|(companies|organi[sz]ations|businesses|brands|banks) (do |that )?(you )?(work(ed)? with|serve|have worked with)|(have|did) you (worked|work) with|(worked|working) with (any|which|whom)|past (work|projects)|work (you'?ve|you have) done)\b/;
+
+/** Questions about how long setup, a pilot or an implementation takes. */
+export const TIMELINE_Q =
+  /\b(how long|how much time|how quickly|how fast|time ?line|time to (set ?up|implement|deploy|go live|value)|lead time|(set ?up|implementation|deployment|onboarding|rollout|go[- ]live) (time|take|takes|period|duration)|get started|go live)\b/;
 
 export const SYNONYMS: [RegExp, string][] = [
   // Company and people
