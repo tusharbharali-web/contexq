@@ -7,9 +7,11 @@ import { BrandMark } from './BrandMark';
 
 interface ChatMessageProps {
   message: Message;
+  /** Asks the suggested follow-up question; only passed for the latest answer. */
+  onFollowUp?: (question: string) => void;
 }
 
-export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
+export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUp }) => {
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<'like' | 'dislike' | null>(null);
 
@@ -39,6 +41,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
           </div>
         </div>
+
+        {message.followUp && onFollowUp && (
+          <button type="button" className="cqc-followup" onClick={() => onFollowUp(message.followUp!)}>
+            {message.followUp}
+          </button>
+        )}
 
         <div className="cqc-meta">
           <span>ContexQ</span>

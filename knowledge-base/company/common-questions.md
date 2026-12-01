@@ -60,3 +60,13 @@ This chat does not track you: your questions are used only to answer you and are
 ## Can you see my IP address?
 
 Like every website, our servers receive your IP address when your browser connects, so pages can be delivered and abuse (such as too many messages in a short time) can be blocked. The chat assistant does not see or show your IP address and does not save it with your messages. If you choose to request a callback, we use it to estimate your general location and company so your request reaches the right team. Details are in our [Privacy Policy](/privacy-policy).
+
+## What pages are on the ContexQ website? (site map, sections)
+
+The ContexQ website is organised into these main sections:
+- [Home](/) and [About ContexQ](/about), with our [Team](/team) and [Careers](/careers).
+- Platform: [Entity Resolution](/Platform/entity), [Knowledge Graph](/Platform/knowledge-graph), [Analytics](/Platform/analytics), [Composite Scores](/Platform/scores) and [Actions](/Platform/actions).
+- Solutions: [AML](/solutions/aml), [KYC](/solutions/kyc), [Fraud](/solutions/fraud), [Risk Management](/solutions/risk), [Supply Chain Intelligence](/solutions/supply-chain-intelligence) and [Customer Intelligence](/solutions/customer-intelligence).
+- Industries: [Banking and Finance](/Industries/finance), [Insurance](/Industries/insurance), [Telecom](/Industries/telco), [Manufacturing](/Industries/mfg), [E-commerce](/Industries/ecommerce) and [Public Sector](/Industries/public-sector).
+- [Customer Stories](/customer-stories/trading), and the Ecosystem area with our [FAQ](/Ecosystem/faq), [Blogs](/Ecosystem/blogs), [Press Releases](/Ecosystem/press-releases), [Awards](/Ecosystem/awards) and [Affiliations](/Ecosystem/affiliations).
+- [Contact](/contact), plus our [Privacy Policy](/privacy-policy), [Cookie Policy](/cookie-policy) and [Terms and Conditions](/terms-conditions).

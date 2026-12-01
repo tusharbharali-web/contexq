@@ -15,6 +15,10 @@ export const CUSTOMERS_Q =
 export const TIMELINE_Q =
   /\b(how long|how much time|how quickly|how fast|time ?line|time to (set ?up|implement|deploy|go live|value)|lead time|(set ?up|implementation|deployment|onboarding|rollout|go[- ]live) (time|take|takes|period|duration)|get started|go live)\b/;
 
+/** Questions about the website's pages or sections. */
+export const SITE_PAGES_Q =
+  /\b(every|all|list (of )?(the |your )?|which|what) (pages?|sections?)\b|\bsite ?map\b|\b(navigate|find my way around) (the |your )?(site|website)\b|\bpages? (on|of) (the |your )?(site|website)\b/;
+
 export const SYNONYMS: [RegExp, string][] = [
   // Company and people
   [/\b(ceo|founder|founders|co-?founder|who (runs|leads|started|founded|owns)|leadership|management|boss)\b/, 'team founder leadership chief executive'],

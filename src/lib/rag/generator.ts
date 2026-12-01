@@ -3,9 +3,10 @@ import OpenAI from 'openai';
 import type { ChatResponse, ChatSource } from '../../types/chat';
 import { TOPIC_ANSWERS } from '../../data/topicAnswers';
 import { getChunk, KNOWLEDGE_CHUNKS } from './knowledgeBase';
-import { answerWithoutModel, CUSTOMERS_LINK, NOT_FOUND, TEAM_OFFER } from './intents';
+import { answerWithoutModel, CUSTOMERS_LINK, FOLLOW_UP_MARK, NO, NOT_FOUND, TEAM_OFFER, YES } from './intents';
 import { MIN_COVERAGE, MIN_SCORE, searchKnowledge } from './search';
-import { CHAT_PRIVACY_Q, CUSTOMERS_Q, TIMELINE_Q } from './synonyms';
+import { CHAT_PRIVACY_Q, CUSTOMERS_Q, SITE_PAGES_Q, TIMELINE_Q } from './synonyms';
+import { followUpAsQuestion, pickFollowUp } from './followUps';
 
 /**
  * Chatbot answers on the Groq FREE tier (gpt-oss models).
@@ -49,7 +50,7 @@ Rules:
 4. For pricing or contracts, explain that it depends on the use case, data and scope; do not quote numbers.
 5. needs_human: true ONLY when the visitor explicitly asks to talk to a person, to be contacted or called, or to book a meeting or demo. Otherwise false. Do not tell the visitor to contact the team unless they ask.
 6. grounded: true if CONTEXT answered the question; false if you relied mostly on general knowledge or could not really answer it.
-7. Be brief: 2-4 sentences or up to 4 bullets, in Markdown. Add a Markdown link (url from CONTEXT) only when a page helps the visitor take the next step, e.g. [Careers](/careers) for jobs, [contact page](/contact), or a solution page such as [AML solution](/solutions/aml). Do not add links to small talk or simple replies.
+7. Be brief: 2-4 sentences or up to 4 bullets, in Markdown. Write every link as [Page name](/url); never show a raw URL or path such as (/solutions/aml) in the text. Add a Markdown link (url from CONTEXT) only when a page helps the visitor take the next step, e.g. [Careers](/careers) for jobs, [contact page](/contact), or a solution page such as [AML solution](/solutions/aml). Do not add links to small talk or simple replies.
 8. source_ids: ids (like s12) of the CONTEXT sections you used, at most 3; empty if none were relevant. Never write these ids in the answer text.
 9. Reply in English. Use another language only when the visitor clearly writes full sentences in that language; typos, abbreviations or slang ("wat is ur") are still English.
 12. Stay on topic: you only help with ContexQ, its platform and solutions, the industries and problems it serves (risk, compliance, fraud, KYC, AML, supply chain, customer intelligence, data and AI for these), careers, and using this website. For anything else (writing code, maths, trivia, news, weather, recipes, general chat), do not answer it: say briefly that you can only help with ContexQ and suggest one relevant thing they could ask. Set grounded false.
@@ -157,6 +158,7 @@ const PINNED: { match: { test: (q: string) => boolean }; section: string }[] = [
   { match: CHAT_PRIVACY_Q, section: 'Is this chat private?' },
   { match: CHAT_PRIVACY_Q, section: 'Are you tracking me?' },
   { match: CHAT_PRIVACY_Q, section: 'Can you see my IP address?' },
+  { match: SITE_PAGES_Q, section: 'What pages are on the ContexQ website?' },
   // setup / pilot timelines, but not "how long do you keep my data"
   { match: { test: (q) => TIMELINE_Q.test(q) && !/\b(keep|store|retain|hold|delete|save)\b/.test(q) }, section: 'What is a Proof of Value' },
 ];
@@ -172,6 +174,15 @@ const CUSTOMER_DOCS = /^customers\//;
 /** Words from the customer-story pages that must never appear in an answer. */
 const BANNED_CUSTOMER_WORDS = /\b(un-?named|not named|anonymous|beta|universal bank|proof[- ]of[- ](concept|value) (in progress|ongoing)|coming soon)\b/i;
 
+/** Turns raw page paths the model sometimes prints, like "KYC (/solutions/kyc)", into clickable links. */
+export function linkifyPaths(text: string): string {
+  return text
+    // "Name (/path)" -> "[Name](/path)" (name = up to 5 capitalised or short words before the path)
+    .replace(/(^|[\s,:;])((?:[A-Z][\w&-]*(?:\s+(?:and|&|of|the|[A-Z][\w&-]*)){0,4}))\s*\((\/[\w\-/]*)\)/g, '$1[$2]($3)')
+    // any other bare "(/path)" left over is removed rather than shown
+    .replace(/(?<!\])\s*\((\/[\w\-/]+)\)/g, '');
+}
+
 /** Removes dashes used as punctuation, which read as machine-written ("4–8 weeks" becomes "4 to 8 weeks"). */
 export function withoutDashes(text: string): string {
   return text
@@ -185,7 +196,8 @@ export function withoutDashes(text: string): string {
 function withMissCount(result: ChatResponse, misses: number): ChatResponse {
   if (!result.unanswered || result.needsHumanHandover) return result;
   if (misses + 1 < MISSES_BEFORE_OFFER) return result;
-  return { ...result, message: `${result.message}\n\n${TEAM_OFFER}`, offeredTeam: true };
+  // the team offer takes the follow-up's place
+  return { ...result, message: `${result.message}\n\n${TEAM_OFFER}`, offeredTeam: true, followUp: undefined };
 }
 
 /** Removes fake system / role prefixes and field assignments that visitors type to steer the bot. */
@@ -197,10 +209,35 @@ export function stripInjection(text: string): string {
     .trim();
 }
 
-export async function generateAnswer(message: string, history: HistoryTurn[], misses = 0): Promise<ChatResponse> {
-  const cleaned = stripInjection(message) || message;
-  const result = await answer(cleaned, history);
-  return withMissCount(result, misses);
+export async function generateAnswer(message: string, history: HistoryTurn[], misses = 0, shownFollowUps: string[] = []): Promise<ChatResponse> {
+  let question = stripInjection(message) || message;
+
+  // "Yes" / "no" to the follow-up offered in the previous answer ("talk to our team?" is handled in intents).
+  const previous = [...history].reverse().find((h) => h.role === 'assistant')?.content || '';
+  const offered = previous.split(FOLLOW_UP_MARK)[1]?.trim();
+  if (offered && !previous.includes('Would you like to talk to our team')) {
+    if (NO.test(question)) return { message: 'No problem. What else would you like to know about ContexQ?' };
+    if (YES.test(question)) {
+      question = followUpAsQuestion(offered);
+      history = history.map((h) => ({ ...h, content: h.content.split(FOLLOW_UP_MARK)[0].trim() }));
+    }
+  }
+
+  const result = withMissCount(await answer(question, history), misses);
+  return withFollowUp(result, question, [...shownFollowUps, ...(offered ? [offered] : [])]);
+}
+
+/**
+ * Adds a follow-up only when the answer is a real answer about something ContexQ works in.
+ * No follow-up for unanswered or general questions, contact requests, or when the team was offered.
+ */
+function withFollowUp(result: ChatResponse, question: string, alreadyShown: string[]): ChatResponse {
+  const { followUp: _unused, ...rest } = result;
+  void _unused;
+  if (result.unanswered || result.needsHumanHandover || result.offeredTeam) return rest;
+  if (result.message.includes('Would you like to talk to our team')) return rest;
+  const followUp = pickFollowUp(question, alreadyShown);
+  return followUp ? { ...rest, followUp } : rest;
 }
 
 async function answer(message: string, history: HistoryTurn[]): Promise<ChatResponse> {
@@ -294,7 +331,7 @@ async function answer(message: string, history: HistoryTurn[]): Promise<ChatResp
         // the common-questions file is not a page of its own, so it is not shown as a source
         if (chunk && !HIDDEN_SOURCE_DOCS.includes(chunk.doc) && !sources.some((s) => s.url === chunk.url)) sources.push({ title: chunk.title, category: chunk.category, url: chunk.url });
       }
-      parsed.answer = withoutDashes(parsed.answer.replace(/\s*[([]s\d+[)\]]/g, ''));
+      parsed.answer = linkifyPaths(withoutDashes(parsed.answer.replace(/\s*[([]s\d+[)\]]/g, '')));
       if (!parsed.answer.trim()) return NOT_FOUND;
       const aboutCustomers = CUSTOMERS_Q.test(message.toLowerCase());
       // Last safety net: if the answer still describes customers in the page's wording, use the approved answer.

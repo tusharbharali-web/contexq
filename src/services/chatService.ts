@@ -12,12 +12,12 @@ const UNAVAILABLE =
 export class ApiChatService implements ChatService {
   constructor(private endpoint = '/api/chat') {}
 
-  async sendMessage(message: string, conversationId: string, history: ChatHistoryTurn[] = [], misses = 0): Promise<ChatResponse> {
+  async sendMessage(message: string, conversationId: string, history: ChatHistoryTurn[] = [], misses = 0, shownFollowUps: string[] = []): Promise<ChatResponse> {
     try {
       const res = await fetch(this.endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, conversationId, history, misses }),
+        body: JSON.stringify({ message, conversationId, history, misses, shownFollowUps }),
       });
       const data = (await res.json().catch(() => null)) as ChatResponse | null;
       if (data && typeof data.message === 'string') return data;

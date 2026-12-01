@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 import { Message, ChatService } from '../types/chat';
 import { defaultChatService } from '../services/chatService';
 import { submitLead } from '../lib/leads/client';
+import { FOLLOW_UP_MARK } from '../lib/rag/followUpMark';
 
 function generateConversationId(): string {
   return `cq-session-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
@@ -128,11 +129,13 @@ export function useChat(chatService: ChatService = defaultChatService) {
 
       try {
         // Recent turns (before this message) so follow-up questions keep their context.
+        // the follow-up offered in the last answer is included so a typed "yes" can ask it
         const history = messages.slice(-2).map((m) => ({
           role: m.sender,
-          content: m.content
+          content: m.followUp ? `${m.content}\n\n${FOLLOW_UP_MARK}${m.followUp}` : m.content
         }));
-        const response = await chatService.sendMessage(trimmed, conversationIdRef.current, history, missesRef.current);
+        const shownFollowUps = messages.map((m) => m.followUp).filter((f): f is string => !!f);
+        const response = await chatService.sendMessage(trimmed, conversationIdRef.current, history, missesRef.current, shownFollowUps);
         // Count questions in a row the assistant could not really answer; after it offers the team, start again.
         missesRef.current = response.unanswered && !response.offeredTeam ? missesRef.current + 1 : 0;
 
@@ -142,7 +145,8 @@ export function useChat(chatService: ChatService = defaultChatService) {
           content: response.message,
           timestamp: getCurrentTimestamp(),
           sources: response.sources,
-          needsHumanHandover: response.needsHumanHandover
+          needsHumanHandover: response.needsHumanHandover,
+          followUp: response.followUp
         };
 
         setMessages((prev) => [...prev, assistantMessage]);

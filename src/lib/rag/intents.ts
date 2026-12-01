@@ -1,5 +1,5 @@
 import type { ChatResponse } from '../../types/chat';
-import { CUSTOMERS_Q } from './synonyms';
+import { CUSTOMERS_Q, SITE_PAGES_Q } from './synonyms';
 
 /**
  * Messages the chatbot answers WITHOUT calling the model (saves Groq free-tier tokens):
@@ -38,11 +38,25 @@ const CUSTOMERS_ANSWER =
   '- **Government:** one connected view across public records for tax, customs and justice agencies.\n\n' +
   CUSTOMERS_LINK;
 
+export { FOLLOW_UP_MARK } from './followUpMark';
+
+/** Fixed, tidy answer for "list every page" questions (links render as clickable page names). */
+const SITE_PAGES_ANSWER = [
+  'Here are the main sections of our website:',
+  '',
+  '- **Company:** [About](/about), [Team](/team), [Careers](/careers), [Contact](/contact)',
+  '- **Platform:** [Entity Resolution](/Platform/entity), [Knowledge Graph](/Platform/knowledge-graph), [Analytics](/Platform/analytics), [Composite Scores](/Platform/scores), [Actions](/Platform/actions)',
+  '- **Solutions:** [AML](/solutions/aml), [KYC](/solutions/kyc), [Fraud](/solutions/fraud), [Risk](/solutions/risk), [Supply Chain](/solutions/supply-chain-intelligence), [Customer Intelligence](/solutions/customer-intelligence)',
+  '- **Industries:** [Banking](/Industries/finance), [Insurance](/Industries/insurance), [Telecom](/Industries/telco), [Manufacturing](/Industries/mfg), [E-commerce](/Industries/ecommerce), [Public Sector](/Industries/public-sector)',
+  '- **Resources:** [Customer Stories](/customer-stories/trading), [FAQ](/Ecosystem/faq), [Blogs](/Ecosystem/blogs), [Press Releases](/Ecosystem/press-releases), [Awards](/Ecosystem/awards)',
+  '- **Legal:** [Privacy Policy](/privacy-policy), [Cookie Policy](/cookie-policy), [Terms](/terms-conditions)',
+].join('\n');
+
 /** Asked after a pricing question, or after several questions the assistant could not fully answer. */
 export const TEAM_OFFER = 'Would you like to talk to our team about this? Just reply **yes** and I will take your details.';
 const OFFER_MARK = 'Would you like to talk to our team';
-const YES = /^\s*(yes|yeah|yep|yup|sure|ok(ay)?|please|yes please|of course|definitely|go ahead|why not)\b[\s!.,]*(please|sure|thanks?|thank you)?[\s!.,]*$/i;
-const NO = /^\s*(no|nope|nah|not now|no thanks?|maybe later|later)\b[\s!.,]*(thanks?|thank you)?[\s!.,]*$/i;
+export const YES = /^\s*(yes|yeah|yep|yup|sure|ok(ay)?|please|yes please|of course|definitely|go ahead|why not)\b[\s!.,]*(please|sure|thanks?|thank you)?[\s!.,]*$/i;
+export const NO = /^\s*(no|nope|nah|not now|no thanks?|maybe later|later)\b[\s!.,]*(thanks?|thank you)?[\s!.,]*$/i;
 
 export function answerWithoutModel(message: string, lastAssistant?: string): ChatResponse | null {
   const m = message.trim();
@@ -76,6 +90,10 @@ export function answerWithoutModel(message: string, lastAssistant?: string): Cha
   // A question only about customers gets the fixed answer; a combined question ("... and how long ...") goes to the model.
   if (CUSTOMERS_Q.test(m.toLowerCase()) && !/\b(and|also|plus)\b.*\b(how|what|when|where|why|can|do|does|is|are)\b/i.test(m)) {
     return { message: CUSTOMERS_ANSWER, sources: [{ title: 'Customer Stories', category: 'Customers', url: '/customer-stories/trading' }] };
+  }
+
+  if (SITE_PAGES_Q.test(m.toLowerCase())) {
+    return { message: SITE_PAGES_ANSWER };
   }
 
   if (GREETING.test(m)) {

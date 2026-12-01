@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     return reply('Invalid request.', 400);
   }
 
-  const { message, history, misses } = (body ?? {}) as { message?: unknown; history?: unknown; misses?: unknown };
+  const { message, history, misses, shownFollowUps } = (body ?? {}) as { message?: unknown; history?: unknown; misses?: unknown; shownFollowUps?: unknown };
   if (typeof message !== 'string' || !message.trim()) {
     return reply('Please type a question.', 400);
   }
@@ -70,6 +70,10 @@ export async function POST(req: Request) {
 
   // Questions in a row the assistant could not really answer (counted in the browser).
   const missCount = typeof misses === 'number' && Number.isFinite(misses) ? Math.min(Math.max(0, Math.floor(misses)), 10) : 0;
-  const answer = await generateAnswer(message.trim(), turns, missCount);
+  // Follow-up questions already shown in this conversation, so none is offered twice.
+  const shown = Array.isArray(shownFollowUps)
+    ? shownFollowUps.filter((f): f is string => typeof f === 'string').slice(-30).map((f) => f.slice(0, 200))
+    : [];
+  const answer = await generateAnswer(message.trim(), turns, missCount, shown);
   return NextResponse.json(answer);
 }

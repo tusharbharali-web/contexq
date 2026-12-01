@@ -27,8 +27,14 @@ export const ChatMessages: React.FC<ChatMessagesProps> = ({ messages, isLoading,
         <SuggestedQuestions onSelectQuestion={onSelectQuestion} />
       ) : (
         <>
-          {messages.map((msg) => (
-            <ChatMessage key={msg.id} message={msg} />
+          {messages.map((msg, i) => (
+            <ChatMessage
+              key={msg.id}
+              message={msg}
+              // the follow-up button only shows under the newest answer, while nothing is loading
+              // clicking reads like a natural reply; the server answers the follow-up from the history
+              onFollowUp={i === messages.length - 1 && !isLoading ? () => onSelectQuestion('Yes, please') : undefined}
+            />
           ))}
           {isLoading && <TypingIndicator />}
         </>

@@ -14,6 +14,8 @@ export interface ChatResponse {
   unanswered?: boolean;
   /** This reply asked whether the visitor would like to talk to the team. */
   offeredTeam?: boolean;
+  /** A related question the visitor can ask next (shown as a button; "yes" also asks it). */
+  followUp?: string;
 }
 
 export interface Message {
@@ -23,6 +25,7 @@ export interface Message {
   timestamp: string;
   sources?: ChatSource[];
   needsHumanHandover?: boolean;
+  followUp?: string;
 }
 
 export interface SuggestedQuestion {
@@ -55,7 +58,8 @@ export interface ChatService {
     message: string,
     conversationId: string,
     history?: ChatHistoryTurn[],
-    misses?: number
+    misses?: number,
+    shownFollowUps?: string[]
   ): Promise<ChatResponse>;
 }
 
