@@ -70,3 +70,24 @@ The ContexQ website is organised into these main sections:
 - Industries: [Banking and Finance](/Industries/finance), [Insurance](/Industries/insurance), [Telecom](/Industries/telco), [Manufacturing](/Industries/mfg), [E-commerce](/Industries/ecommerce) and [Public Sector](/Industries/public-sector).
 - [Customer Stories](/customer-stories/trading), and the Ecosystem area with our [FAQ](/Ecosystem/faq), [Blogs](/Ecosystem/blogs), [Press Releases](/Ecosystem/press-releases), [Awards](/Ecosystem/awards) and [Affiliations](/Ecosystem/affiliations).
 - [Contact](/contact), plus our [Privacy Policy](/privacy-policy), [Cookie Policy](/cookie-policy) and [Terms and Conditions](/terms-conditions).
+
+## Who founded ContexQ? (founders, leadership team)
+
+ContexQ has three founders:
+- Ajay Kakarania, Founder and CEO.
+- Jean-Michel Coeur, Co-Founder and CTO, who leads product and technology and previously led Google's APAC Data Analytics & AI technology practice.
+- Meenakshy Iyer, Co-Founder and CPO, who drives product strategy and previously led engineering for Oracle Financial Services' risk and regulatory products and built Maybank's innovation hub, MBB Labs.
+ContexQ also has five advisors: Joo Seng Wong, Prof. Dr. Simon See, Ritesh Jain, Partha Dasgupta and Gilbert Kohnke. More on our [Team](/team) page.
+
+## What is ContexQ's latest news? (press releases, newest first)
+
+ContexQ's announcements on the Press & Media page, newest first:
+1. November 2025 (featured): ContexQ Awarded a 312K USD Grant from MAS to Tackle Complex Money Mule Networks with Graph AI. Details are on the [MAS grant](/Ecosystem/awards/mas-supported-grant) page.
+2. September 1, 2025: Jean-Michel Coeur Joins ContexQ as Co-Founder & CTO to Power the Next Chapter of Contextual AI.
+3. April 30, 2025: Jean-Michel, CTO, to Speak at Asia Tech x Singapore 2026.
+4. April 14, 2025: ContexQ Appoints Partha Dasgupta as Chief Mentor & Head of Business Development, India & Middle East.
+The latest announcement is the November 2025 MAS grant. All of them are on our [Press Releases](/Ecosystem/press-releases) page. Media coverage is coming soon.
+
+## Do you train AI models on my data? (data use, model training)
+
+Your data stays yours: it is kept within your boundary and never used to train outside models. The website does not describe any other use of client data for model training. Specific questions about how a deployment handles your data are answered by our team during scoping.

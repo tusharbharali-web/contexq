@@ -15,9 +15,19 @@ export const CUSTOMERS_Q =
 export const TIMELINE_Q =
   /\b(how long|how much time|how quickly|how fast|time ?line|time to (set ?up|implement|deploy|go live|value)|lead time|(set ?up|implementation|deployment|onboarding|rollout|go[- ]live) (time|take|takes|period|duration)|get started|go live)\b/;
 
-/** Questions about the website's pages or sections. */
+/** Questions about the website's pages or sections ("list the web pages", "list all the pages", "site map"). */
 export const SITE_PAGES_Q =
-  /\b(every|all|list (of )?(the |your )?|which|what) (pages?|sections?)\b|\bsite ?map\b|\b(navigate|find my way around) (the |your )?(site|website)\b|\bpages? (on|of) (the |your )?(site|website)\b/;
+  /\b(list|show|give|tell|what|which|how many|all|every)\b[^?.!]{0,30}\b(web ?pages?|pages|sections)\b|\b(every|all|which|what|list (of )?(the |your )?)\s*(web ?)?(page|section)\b|\bsite ?map\b|\b(navigate|find my way around) (the |your |this )?(site|website)\b|\bpages? (on|of|in) (the |your |this )?(site|website)\b/;
+
+/** Questions about who founded or leads ContexQ. */
+export const FOUNDERS_Q =
+  /\b(founders?|co-?founders?|founded|who (started|created|runs|leads|owns) (contexq|the company|it|you)|leadership( team)?|management team|cpo|chief product)\b/;
+
+/** Questions about ContexQ's news or press releases. */
+export const NEWS_Q = /\b(latest|newest|recent|last|most recent)\b[^?.!]{0,30}\b(news|press|release|announcement|update)s?\b|\bpress releases?\b/;
+
+/** Questions about whether client data is used to train AI models. */
+export const TRAINING_Q = /\b(train(s|ed|ing)?)\b[^?.!]{0,40}\b(data|models?|ai)\b|\b(data|models?)\b[^?.!]{0,40}\btrain(s|ed|ing)?\b/;
 
 export const SYNONYMS: [RegExp, string][] = [
   // Company and people

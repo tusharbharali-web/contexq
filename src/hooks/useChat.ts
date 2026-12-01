@@ -130,7 +130,7 @@ export function useChat(chatService: ChatService = defaultChatService) {
       try {
         // Recent turns (before this message) so follow-up questions keep their context.
         // the follow-up offered in the last answer is included so a typed "yes" can ask it
-        const history = messages.slice(-2).map((m) => ({
+        const history = messages.slice(-4).map((m) => ({
           role: m.sender,
           content: m.followUp ? `${m.content}\n\n${FOLLOW_UP_MARK}${m.followUp}` : m.content
         }));

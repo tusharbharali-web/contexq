@@ -1,15 +1,27 @@
 import { NextResponse } from 'next/server';
 import { generateAnswer, type HistoryTurn } from '../../../lib/rag/generator';
+import { FOLLOW_UP_MARK } from '../../../lib/rag/followUpMark';
 
 // Server-only route: the Groq key is read on the server from process.env and never reaches the browser.
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// Free-tier budget (Groq): short questions, only the last exchange, and a per-visitor
+// Free-tier budget (Groq): short questions, only the last two exchanges, and a per-visitor
 // limit so one person cannot use up the shared daily allowance.
 const MAX_MESSAGE_CHARS = 400;
-const MAX_HISTORY_TURNS = 2;
+const MAX_HISTORY_TURNS = 4;
 const MAX_HISTORY_CHARS = 600;
+/**
+ * Shortens a history turn but keeps the follow-up offered at its end ("Suggested follow-up: ..."),
+ * so a visitor who replies "yes" to a long answer still gets the follow-up answered.
+ */
+function trimTurn(content: string): string {
+  const at = content.lastIndexOf(FOLLOW_UP_MARK);
+  if (at === -1) return content.slice(0, MAX_HISTORY_CHARS);
+  const followUp = content.slice(at).slice(0, 250);
+  return `${content.slice(0, at).trim().slice(0, MAX_HISTORY_CHARS)}\n\n${followUp}`;
+}
+
 const RATE_LIMIT = 10; // messages per visitor per window
 const RATE_WINDOW_MS = 60_000;
 
@@ -65,7 +77,7 @@ export async function POST(req: Request) {
             !!h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string' && h.content.trim() !== ''
         )
         .slice(-MAX_HISTORY_TURNS)
-        .map((h) => ({ role: h.role, content: h.content.slice(0, MAX_HISTORY_CHARS) }))
+        .map((h) => ({ role: h.role, content: trimTurn(h.content) }))
     : [];
 
   // Questions in a row the assistant could not really answer (counted in the browser).

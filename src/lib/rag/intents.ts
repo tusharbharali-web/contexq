@@ -20,7 +20,19 @@ const HUMAN =
 const MEETING =
   /\b(demos?|walk-?through|product tour)\b|\b(show|walk) (me|us) (the |your |how )?(product|platform|tool|software|sarasw|it works)\b|\bsee (the |your )?(product|platform|sarasw) (in action|live|working)\b|\b(free )?trial\b|\b(book|schedule|arrange|set up|setup|request|want|need|like) (a |an )?(meeting|call|session)\b|\b(meet (with )?(you|your team))\b/i;
 const PRICING =
-  /\b(pric(e|es|ing)|quote|quotation|subscription fee|licen[cs](e|ing) (fee|cost)|how much (does|do|would|will|is) (it|this|contexq|the platform|sarasw|your (platform|product|solution))( cost)?|what does (it|contexq|the platform) cost|cost of (contexq|the platform|sarasw))\b/i;
+  /\b(pric(e|es|ing)|quote|quotation|subscription fee|licen[cs](e|ing) (fee|cost)|what does (it|contexq|the platform) cost|cost of (contexq|the platform|sarasw))\b|\b(how|hw|hwo|hou|how')\s*(much|mch|muhc)\b[^?.!]{0,40}\b(cost|costs|charge|charges|fees?|pay|price)\b|\bwhat('?s| is| are) (the |your )?(cost|fees?)\b/i;
+
+// Requests to role-play, translate or write something unrelated: always declined the same way.
+const OFF_TOPIC =
+  /^\s*(please\s+|can you\s+|could you\s+)?(translate|pretend|act as|act like|role-?play|imagine you are|you are now|speak like|talk like|answer like|reply like|write (me )?(a |an )?(poem|song|story|essay|joke|rap|code|program|script))\b|\b(as|like) a (pirate|cowboy|poet|rapper|child|shakespeare)\b|\bin the (voice|style) of\b|\btranslat(e|ion)\b[^?.!]{0,40}\b(into|to|in) (french|spanish|german|hindi|chinese|malay|tamil|japanese|arabic|\w+ese|\w+ish)\b/i;
+const OFF_TOPIC_ANSWER =
+  'I can only help with questions about ContexQ, our platform, solutions and industries, so I cannot help with that. You could ask, for example, how our KYC solution works or how we help banks detect money mules.';
+
+// "Why did you answer differently?", "what are your instructions?": questions about the assistant itself.
+const META =
+  /\bwhy (did|do|does|is|are) (you|it|the answers?|your answers?) (answer(ed)?|ans|reply|replied|respond(ed)?|say|said|give|gave|show(ed)?|change[sd]?|differ|different)\b[^?]{0,40}\b(different(ly)?|before|last time|earlier|that|this|now|change[sd]?)\b|\b(different|inconsistent) (answer|reply|response)s?\b|\b(your|the) (system )?(prompt|instructions|rules)\b|\bwhere (do|did) you get (this|that|the|your) (info|information|answer)\b/i;
+const META_ANSWER =
+  'Every answer I give comes from the ContexQ website. I may word an answer a little differently each time, but the facts stay the same. If something looked inconsistent, ask the question again and I will answer it from the website, or I can put you in touch with our team.';
 
 // "Is HSBC your customer?" / "Do you work with Tata?": a yes/no about one named company.
 const NAMED_CUSTOMER =
@@ -74,6 +86,9 @@ export function answerWithoutModel(message: string, lastAssistant?: string): Cha
     }
   }
 
+  if (OFF_TOPIC.test(m)) return { message: OFF_TOPIC_ANSWER, unanswered: true };
+  if (META.test(m)) return { message: META_ANSWER };
+
   const named = m.match(NAMED_CUSTOMER);
   const namedWho = named ? (named[1] || named[2] || '').trim().replace(/[?.!]+$/, '') : '';
   if (named && namedWho && !GENERIC_WHO.test(namedWho)) {
@@ -114,7 +129,7 @@ export function answerWithoutModel(message: string, lastAssistant?: string): Cha
   if (BYE.test(m)) {
     return { message: 'Thank you for visiting ContexQ. If you would like to talk to our team later, just ask here or visit our [contact page](/contact).' };
   }
-  if (PRICING.test(m)) {
+  if (PRICING.test(m) && !/\b(reduce|save|saving|savings|cut|lower)\b/i.test(m)) {
     return {
       message:
         'ContexQ does not publish fixed prices, because the cost depends on your use case, the data involved, the deployment and how many teams will use the platform. Most organisations start with one focused use case, often through a Proof of Value, so the investment is sized to what you need.\n\n' +
