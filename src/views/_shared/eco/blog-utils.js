@@ -49,6 +49,7 @@ export default function run(cq) {
     return stripInline(b.text || "");
   }
   function readTime(post) {
+    if (post.readMinutes) return post.readMinutes + " min read";
     if (!post.body || !post.body.length) return null;
     var words = post.body.map(blockText).join(" ").trim().split(/\s+/).filter(Boolean).length;
     return Math.max(1, Math.round(words / 220)) + " min read";

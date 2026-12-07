@@ -28,6 +28,13 @@ const OFF_TOPIC =
 const OFF_TOPIC_ANSWER =
   'I can only help with questions about ContexQ, our platform, solutions and industries, so I cannot help with that. You could ask, for example, how our KYC solution works or how we help banks detect money mules.';
 
+// Certification / data-protection compliance questions: the site states none, so the answer is fixed
+// (the model tended to add "we follow GDPR principles", which the website does not say).
+const COMPLIANCE =
+  /\b(gdpr|pdpa|iso ?27001|iso ?27701|soc ?[12]|hipaa|pci(-dss)?)\b|\b(security|compliance|data protection|privacy) (certif\w*|accreditation|audit)s?\b|\bare you (certified|accredited|audited)\b|\bcertif(ied|ications?)\b[^?.!]{0,30}\b(security|compliance|iso|soc|data)\b/i;
+const COMPLIANCE_ANSWER =
+  'Our website does not list security or compliance certifications such as ISO 27001 or SOC 2, and it does not make a statement about GDPR or PDPA certification. How this website handles personal data is explained in our [Privacy Policy](/privacy-policy). For security, compliance and data protection questions about a deployment, our team can provide the details during scoping.';
+
 // "Why did you answer differently?", "what are your instructions?": questions about the assistant itself.
 const META =
   /\bwhy (did|do|does|is|are) (you|it|the answers?|your answers?) (answer(ed)?|ans|reply|replied|respond(ed)?|say|said|give|gave|show(ed)?|change[sd]?|differ|different)\b[^?]{0,40}\b(different(ly)?|before|last time|earlier|that|this|now|change[sd]?)\b|\b(different|inconsistent) (answer|reply|response)s?\b|\b(your|the) (system )?(prompt|instructions|rules)\b|\bwhere (do|did) you get (this|that|the|your) (info|information|answer)\b/i;
@@ -88,6 +95,7 @@ export function answerWithoutModel(message: string, lastAssistant?: string): Cha
 
   if (OFF_TOPIC.test(m)) return { message: OFF_TOPIC_ANSWER, unanswered: true };
   if (META.test(m)) return { message: META_ANSWER };
+  if (COMPLIANCE.test(m) && !/\b(job|career|employee|staff|course|learning)\b/i.test(m)) return { message: COMPLIANCE_ANSWER };
 
   const named = m.match(NAMED_CUSTOMER);
   const namedWho = named ? (named[1] || named[2] || '').trim().replace(/[?.!]+$/, '') : '';

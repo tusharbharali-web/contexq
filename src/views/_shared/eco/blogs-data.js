@@ -5,9 +5,21 @@ export default function run(cq) {
     {
 /* Blog posts. Order does not matter: the Insights page sorts newest first.
    Fields: slug, title, date (ISO), contentType (Guides | Case Insights | News), excerpt,
-   coverImage (path/URL, or null for a neutral placeholder tile), coverAlt, body (optional array
+   coverImage (path/URL, or null for a neutral placeholder tile), coverAlt, readMinutes (optional, for posts
+   with their own page and no body), body (optional array
    of { type: "p" | "h2", text }; read time is shown only when body is present). */
 window.BLOG_POSTS = [
+  {
+    /* Custom React page: src/app/Ecosystem/blogs/two-suppliers-one-hidden-dependency (no body here). */
+    slug: "two-suppliers-one-hidden-dependency",
+    title: "Two Suppliers. One Hidden Dependency. Zero Warning.",
+    date: "2026-12-04",
+    contentType: "Case Insights",
+    excerpt: "Having a backup supplier feels like smart risk management, until both fail on the exact same day.",
+    coverImage: "/assets/images/Ecosystem/blog-covers/two-suppliers-one-hidden-dependency.svg",
+    coverAlt: "Two healthy suppliers feeding an automaker, both secretly connected to one shared upstream magnet plant",
+    readMinutes: 5
+  },
   {
     slug: "entity-resolution-business-intelligence",
     title: "Unlock Business Intelligence with Entity Resolution",

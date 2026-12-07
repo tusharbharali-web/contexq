@@ -91,3 +91,11 @@ The latest announcement is the November 2025 MAS grant. All of them are on our [
 ## Do you train AI models on my data? (data use, model training)
 
 Your data stays yours: it is kept within your boundary and never used to train outside models. The website does not describe any other use of client data for model training. Specific questions about how a deployment handles your data are answered by our team during scoping.
+
+## Do you integrate with a specific product? (Salesforce, SAP, Oracle, Actimize, named CRM, ERP or case tools)
+
+The website does not list integrations with specific named products such as Salesforce, SAP, Oracle or Actimize, so we cannot confirm a particular product integration here. The platform is designed to complement existing systems, including CRM, ERP and investigation tools, and bring connected insights back into familiar workflows. Integration methods, permissions and the data exchanged are agreed based on your environment, and our team can confirm what is possible for the specific products you use. More detail is in our [FAQ](/Ecosystem/faq).
+
+## Do you have security or compliance certifications? (GDPR, PDPA, ISO 27001, SOC 2)
+
+The website does not list security or compliance certifications such as ISO 27001 or SOC 2, and there is no such thing as a GDPR certificate number. How the website handles personal data is explained in our [Privacy Policy](/privacy-policy). Questions about security, compliance and data protection for a deployment are answered by our team during scoping.

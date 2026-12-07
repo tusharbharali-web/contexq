@@ -4,11 +4,11 @@ url: /Ecosystem/blogs
 category: Ecosystem
 status: live
 source: src/app/Ecosystem/blogs/page.tsx, src/views/eco-insights/View.tsx, src/views/eco-insights/behavior.js, src/views/_shared/eco/insights.js, src/views/_shared/eco/blogs-data.js, src/views/_shared/eco/blog-utils.js, src/views/_shared/eco/reports-data.js, src/views/_runtime/manifest.json
-updated: 2026-11-23
+updated: 2026-12-07
 ---
 # Insights
 
-The ContexQ Insights page (Page: /Ecosystem/blogs) is the listing page for the ContexQ blog and for Insight Reports. It currently lists three blog articles, all in the "Guides" category, and shows that Insight Reports are coming soon. The page title is "Insight Reports" (the original page title was "Insights - ContexQ") and its description is "Practical thinking on decision intelligence, entity resolution and managing risk."
+The ContexQ Insights page (Page: /Ecosystem/blogs) is the listing page for the ContexQ blog and for Insight Reports. It currently lists four blog articles (three "Guides" and one "Case Insights"), and shows that Insight Reports are coming soon. The page title is "Insight Reports" (the original page title was "Insights - ContexQ") and its description is "Practical thinking on decision intelligence, entity resolution and managing risk."
 
 ## Hero
 
@@ -18,13 +18,14 @@ The ContexQ Insights page (Page: /Ecosystem/blogs) is the listing page for the C
 
 ## Blog
 
-The Blog section is described as "Articles from the ContexQ team." Articles are shown newest first. Each card shows the content type, title, publication date, reading time and an excerpt. A filter bar by content type (Guides, Case Insights, News) appears only when at least two content types exist; all current articles are "Guides", so no filter bar is shown.
+The Blog section is described as "Articles from the ContexQ team." Articles are shown newest first. Each card shows the content type, title, publication date, reading time and an excerpt. A filter bar by content type appears only when at least two content types exist; it currently shows "All", "Guides" and "Case Insights".
 
-The ContexQ blog currently has three articles:
+The ContexQ blog currently has four articles (newest first):
 
-1. "Unlock Business Intelligence with Entity Resolution" - Guides - February 10, 2025 - 3 min read. URL: /Ecosystem/blogs/entity-resolution-business-intelligence. Excerpt: "In today’s data-driven world, businesses collect vast amounts of data from various sources. However, the true value of this data is only unlocked when it’s organised, unified, and free from redundancies."
-2. "How ContexQ Delivers Data-Driven Decision Intelligence" - Guides - January 10, 2025 - 3 min read. URL: /Ecosystem/blogs/data-driven-decision-intelligence. Excerpt: "In today’s fast-paced digital economy, the ability to make accurate and timely decisions can make or break a business. Enter Decision Intelligence, a transformative approach that empowers businesses to make smarter, data-driven choices."
-3. "Optimizing & Future-Proofing Modern Supply Chains" - Guides - October 15, 2024 - 4 min read. URL: /Ecosystem/blogs/future-proofing-modern-supply-chains. Excerpt: "In today’s hyper-connected, rapidly evolving world, supply chains are more complex and dynamic than ever before. To stay competitive, organisations must not only react to disruptions but also anticipate and prevent them."
+1. "Two Suppliers. One Hidden Dependency. Zero Warning." - Case Insights - December 4, 2026 - 5 min read. URL: /Ecosystem/blogs/two-suppliers-one-hidden-dependency. Excerpt: "Having a backup supplier feels like smart risk management, until both fail on the exact same day."
+2. "Unlock Business Intelligence with Entity Resolution" - Guides - February 10, 2025 - 3 min read. URL: /Ecosystem/blogs/entity-resolution-business-intelligence. Excerpt: "In today’s data-driven world, businesses collect vast amounts of data from various sources. However, the true value of this data is only unlocked when it’s organised, unified, and free from redundancies."
+3. "How ContexQ Delivers Data-Driven Decision Intelligence" - Guides - January 10, 2025 - 3 min read. URL: /Ecosystem/blogs/data-driven-decision-intelligence. Excerpt: "In today’s fast-paced digital economy, the ability to make accurate and timely decisions can make or break a business. Enter Decision Intelligence, a transformative approach that empowers businesses to make smarter, data-driven choices."
+4. "Optimizing & Future-Proofing Modern Supply Chains" - Guides - October 15, 2024 - 4 min read. URL: /Ecosystem/blogs/future-proofing-modern-supply-chains. Excerpt: "In today’s hyper-connected, rapidly evolving world, supply chains are more complex and dynamic than ever before. To stay competitive, organisations must not only react to disruptions but also anticipate and prevent them."
 
 ## Insight Reports
 

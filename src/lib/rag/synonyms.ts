@@ -29,6 +29,13 @@ export const NEWS_Q = /\b(latest|newest|recent|last|most recent)\b[^?.!]{0,30}\b
 /** Questions about whether client data is used to train AI models. */
 export const TRAINING_Q = /\b(train(s|ed|ing)?)\b[^?.!]{0,40}\b(data|models?|ai)\b|\b(data|models?)\b[^?.!]{0,40}\btrain(s|ed|ing)?\b/;
 
+/** Questions about integrating with a named product (the site names none, so the model must not confirm one). */
+export const NAMED_PRODUCT_Q =
+  /\b(salesforce|sap|oracle|microsoft dynamics|dynamics 365|hubspot|snowflake|databricks|actimize|nice actimize|sas|fico|temenos|finacle|flexcube|servicenow|workday|tableau|power ?bi|splunk|kafka|quantexa|palantir|neo4j|refinitiv|world-?check|lexisnexis|dow jones|moody'?s|bureau van dijk|orbis)\b/;
+
+/** Questions about certifications or data protection compliance (the site lists none). */
+export const CERTIFICATION_Q = /\b(certif\w*|certified|iso ?27001|iso|soc ?2|soc ?1|gdpr|pdpa|hipaa|pci(-dss)?|compliant|compliance certificate|audited)\b/;
+
 export const SYNONYMS: [RegExp, string][] = [
   // Company and people
   [/\b(ceo|founder|founders|co-?founder|who (runs|leads|started|founded|owns)|leadership|management|boss)\b/, 'team founder leadership chief executive'],

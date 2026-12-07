@@ -43,6 +43,7 @@ const routes: { path: string; priority: number }[] = [
 
   // Ecosystem
   { path: '/Ecosystem/blogs', priority: 0.6 },
+  { path: '/Ecosystem/blogs/two-suppliers-one-hidden-dependency', priority: 0.5 }, // own server-rendered page
   { path: '/Ecosystem/press-releases', priority: 0.6 },
   { path: '/Ecosystem/faq', priority: 0.5 },
 

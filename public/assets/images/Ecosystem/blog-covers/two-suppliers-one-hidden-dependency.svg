@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Two healthy suppliers feeding an automaker, both secretly connected to one shared upstream magnet plant">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#0D2859"/><stop offset="1" stop-color="#06132B"/></radialGradient>
+    <filter id="gc" x="-30%" y="-40%" width="160%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#38BDF8" flood-opacity=".35"/></filter>
+    <filter id="ga" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#F59E0B" flood-opacity=".7"/></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <g font-family="Inter, Helvetica, Arial, sans-serif">
+    <line x1="340" y1="209" x2="560" y2="145" stroke="#34D399" stroke-width="4" stroke-linecap="round"/>
+    <line x1="940" y1="209" x2="720" y2="145" stroke="#34D399" stroke-width="4" stroke-linecap="round"/>
+    <line x1="640" y1="470" x2="340" y2="339" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13"/>
+    <line x1="640" y1="470" x2="940" y2="339" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13"/>
+    <g transform="translate(640 100)">
+      <rect x="-170" y="-45" width="340" height="90" rx="16" fill="#0B1E42" stroke="#38BDF8" stroke-width="2" filter="url(#gc)"/>
+      <text y="-6" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">Automaker</text>
+      <text y="26" text-anchor="middle" fill="#94A3B8" font-size="22">EV Assembly</text>
+    </g>
+    <g transform="translate(340 274)">
+      <rect x="-160" y="-65" width="320" height="130" rx="18" fill="#0B1E42" stroke="#38BDF8" stroke-width="2" filter="url(#gc)"/>
+      <text y="-18" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">Primary Supplier</text>
+      <text y="10" text-anchor="middle" fill="#94A3B8" font-size="22">Region A</text>
+      <rect x="-66" y="26" width="132" height="30" rx="15" fill="rgba(16,185,129,.16)" stroke="#10B981" stroke-width="1.5"/>
+      <text y="47" text-anchor="middle" fill="#6EE7B7" font-size="20" font-weight="600">Healthy</text>
+    </g>
+    <g transform="translate(940 274)">
+      <rect x="-160" y="-65" width="320" height="130" rx="18" fill="#0B1E42" stroke="#38BDF8" stroke-width="2" filter="url(#gc)"/>
+      <text y="-18" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">Backup Supplier</text>
+      <text y="10" text-anchor="middle" fill="#94A3B8" font-size="22">Region B</text>
+      <rect x="-66" y="26" width="132" height="30" rx="15" fill="rgba(16,185,129,.16)" stroke="#10B981" stroke-width="1.5"/>
+      <text y="47" text-anchor="middle" fill="#6EE7B7" font-size="20" font-weight="600">Healthy</text>
+    </g>
+    <circle cx="640" cy="470" r="68" fill="none" stroke="#F59E0B" stroke-width="3" opacity=".35"/>
+    <circle cx="640" cy="470" r="44" fill="#2A1B05" stroke="#F59E0B" stroke-width="4" filter="url(#ga)"/>
+    <path d="M620 486 V466 L632 458 V466 L644 458 V466 L656 458 V486 Z" fill="none" stroke="#FCD34D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="640" y="553" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">Shared Upstream Magnet Plant</text>
+    <text x="640" y="590" text-anchor="middle" fill="#FCD34D" font-size="20" font-weight="600">One hidden dependency</text>
+  </g>
+</svg>

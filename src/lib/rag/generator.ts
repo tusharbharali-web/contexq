@@ -5,7 +5,7 @@ import { TOPIC_ANSWERS } from '../../data/topicAnswers';
 import { getChunk, KNOWLEDGE_CHUNKS } from './knowledgeBase';
 import { answerWithoutModel, CUSTOMERS_LINK, FOLLOW_UP_MARK, NO, NOT_FOUND, TEAM_OFFER, YES } from './intents';
 import { MIN_COVERAGE, MIN_SCORE, searchKnowledge } from './search';
-import { CHAT_PRIVACY_Q, CUSTOMERS_Q, FOUNDERS_Q, NEWS_Q, SITE_PAGES_Q, TIMELINE_Q, TRAINING_Q } from './synonyms';
+import { CERTIFICATION_Q, CHAT_PRIVACY_Q, CUSTOMERS_Q, FOUNDERS_Q, NAMED_PRODUCT_Q, NEWS_Q, SITE_PAGES_Q, TIMELINE_Q, TRAINING_Q } from './synonyms';
 import { pageName } from './pageName';
 import { followUpAsQuestion, pickFollowUp } from './followUps';
 
@@ -20,7 +20,7 @@ import { followUpAsQuestion, pickFollowUp } from './followUps';
  *   4. weak knowledge base match -> the model still answers logically (with general overview context);
  *      after 3 answers in a row it could not really give, it asks whether to involve the team
  * Otherwise: the 4 best ~200-token sections + the last exchange go to the main model;
- * if it is rate limited, the fallback model (its own free allowance) answers instead.
+ * if it is rate limited, the next fallback model (each has its own free allowance) answers instead.
  */
 
 export interface HistoryTurn {
@@ -48,7 +48,7 @@ Rules:
 0. Think before answering: work out exactly what the visitor is asking. If it is a follow-up ("how long does it take", "what about it"), use the previous exchange to understand what "it" means, then answer that exact question, not the earlier one.
 1. Speak as ContexQ ("we", "our"). Base the answer on CONTEXT (text from the ContexQ website) first. Facts (names, dates, numbers, lists of people or pages) must come only from CONTEXT. When CONTEXT gives a complete list, such as the founders, include every item. For "latest" or "newest", compare the dates written in CONTEXT.
 2. Always give a helpful, logical answer. If CONTEXT only partly covers the question, combine it with sensible general knowledge of how a company like ContexQ works, and keep it consistent with CONTEXT. Never answer only "I don't have that information".
-3. Do not invent client names, people, prices, certifications, partners, named integrations (e.g. Salesforce, SAP), accuracy figures or statistics. If the website does not state it, say it depends on the setup and our team can confirm the details. Keep the site's caveats (e.g. "illustrative", "in progress", "coming soon"). Never add details about how client data is stored, handled or used for AI training beyond what CONTEXT says.
+3. Do not invent client names, people, prices, certifications, partners, named integrations (never say yes to a named product such as Salesforce or SAP), accuracy figures or statistics. If the website does not state it, say it depends on the setup and our team can confirm the details. Keep the site's caveats (e.g. "illustrative", "in progress", "coming soon"). Never add details about how client data is stored, handled or used for AI training beyond what CONTEXT says. Never claim compliance with a law, regulation or standard (GDPR, PDPA, ISO, SOC 2 and so on) unless CONTEXT states it.
 4. For pricing or contracts, explain that it depends on the use case, data and scope; do not quote numbers.
 5. needs_human: true ONLY when the visitor explicitly asks to talk to a person, to be contacted or called, or to book a meeting or demo. Otherwise false. Do not tell the visitor to contact the team unless they ask.
 6. grounded: true if CONTEXT answered the question; false if you relied mostly on general knowledge or could not really answer it.
@@ -91,10 +91,20 @@ function getClient(): OpenAI | null {
   return client;
 }
 
+/**
+ * Models tried in order. Each Groq model has its own free allowance (about 8,000 tokens a minute
+ * and 200,000 a day), so every extra model adds capacity while staying on the free plan.
+ * GROQ_MODEL is the first choice; GROQ_FALLBACK_MODEL may list more, separated by commas.
+ * The built-in fallbacks are always added after them. Only models that support strict JSON
+ * replies work here (checked: gpt-oss-120b, qwen3.8-27b, gpt-oss-20b). Speech, transcription and
+ * classifier models (Orpheus, Whisper, Prompt Guard, gpt-oss-safeguard) cannot write answers.
+ */
+// Qwen comes last: in tests about 1 in 4 of its replies failed Groq's JSON check (it then retries once)
+const DEFAULT_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'];
 const models = () =>
-  [process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b', process.env.GROQ_FALLBACK_MODEL?.trim() || 'openai/gpt-oss-20b'].filter(
-    (m, i, a) => m && a.indexOf(m) === i
-  );
+  [process.env.GROQ_MODEL, ...(process.env.GROQ_FALLBACK_MODEL || '').split(','), ...DEFAULT_MODELS]
+    .map((m) => m?.trim())
+    .filter((m, i, a): m is string => !!m && a.indexOf(m) === i);
 
 /** When each model may be used again (ms timestamp). Per server instance. */
 const blockedUntil = new Map<string, number>();
@@ -164,6 +174,8 @@ const PINNED: { match: { test: (q: string) => boolean }; section: string }[] = [
   { match: FOUNDERS_Q, section: 'Who founded ContexQ?' },
   { match: NEWS_Q, section: "What is ContexQ's latest news?" },
   { match: TRAINING_Q, section: 'Do you train AI models on my data?' },
+  { match: NAMED_PRODUCT_Q, section: 'Do you integrate with a specific product?' },
+  { match: CERTIFICATION_Q, section: 'Do you have security or compliance certifications?' },
   // setup / pilot timelines, but not "how long do you keep my data"
   { match: { test: (q) => TIMELINE_Q.test(q) && !/\b(keep|store|retain|hold|delete|save)\b/.test(q) }, section: 'What is a Proof of Value' },
 ];
@@ -198,10 +210,17 @@ function nameForPath(path: string): string {
   return last.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }
 
+/** Cuts off JSON field names some models repeat inside the answer text ("needs_human: false ..."). */
+export function withoutLeakedFields(text: string): string {
+  const at = text.search(/\n?\s*"?\b(needs_human|grounded|source_ids)"?\s*:/);
+  return (at === -1 ? text : text.slice(0, at)).replace(/[\s"}\]]+$/, '').trim();
+}
+
 /** Removes dashes used as punctuation, which read as machine-written ("4–8 weeks" becomes "4 to 8 weeks"). */
 export function withoutDashes(text: string): string {
   return text
-    .replace(/(\d)\s*[–—]\s*(\d)/g, '$1 to $2')
+    .replace(/(\d)\s*[‑‒–—]\s*(\d)/g, '$1 to $2')
+    .replace(/‑/g, '-') // non-breaking hyphen ("AI‑driven") becomes a plain hyphen
     .replace(/\s*[–—]\s*/g, ', ')
     .replace(/(\S) - (?=\S)/g, '$1, ')
     .replace(/,\s*([.,;:!?])/g, '$1');
@@ -318,14 +337,14 @@ async function answer(message: string, history: HistoryTurn[]): Promise<ChatResp
     { role: 'user' as const, content: `CONTEXT:\n${context}\n\nQUESTION: ${message}` },
   ];
 
-  // 5. Main model, then the fallback model (each has its own free allowance).
+  // 5. Main model, then each fallback model in turn (each has its own free allowance).
   //    If both are paused for a few seconds only, wait for the sooner one instead of giving up.
   const soonest = Math.min(...models().map((m) => blockedUntil.get(m) || 0));
   const waitMs = soonest - Date.now();
   if (waitMs > 0 && waitMs <= MAX_WAIT_MS) await new Promise((r) => setTimeout(r, waitMs + 100));
 
-  // gpt-oss models occasionally try to call a tool that does not exist (Groq rejects it with a 400);
-  // that is random, so the same model is asked once more before moving on.
+  // Models occasionally return an invalid reply (gpt-oss calls a tool that does not exist, Qwen breaks
+  // the JSON); Groq rejects it with a 400. That is random, so the same model is asked once more.
   const attempts = models().flatMap((m) => [m, m]);
   const blockedRetry = new Set<number>();
   for (const [i, model] of attempts.entries()) {
@@ -338,12 +357,16 @@ async function answer(message: string, history: HistoryTurn[]): Promise<ChatResp
           // fixed wording on the first try; a little variation on the retry, so a repeated tool call is not repeated
           temperature: i % 2 === 0 ? 0 : 0.4,
           max_completion_tokens: MAX_ANSWER_TOKENS,
-          reasoning_effort: 'low',
+          // Qwen spends its token allowance on reasoning and then breaks the JSON, so it answers without it
+          reasoning_effort: model.startsWith('qwen/') ? 'none' : 'low',
           response_format: { type: 'json_schema', json_schema: { name: 'contexq_answer', schema: ANSWER_SCHEMA, strict: true } },
         })
         .withResponse();
       noteLimits(model, response.headers);
+      if (model !== models()[0]) console.info(`[chat] answered by fallback model ${model}`);
 
+      // a reply cut off by the token limit is incomplete (half a sentence, a broken link): use the next model
+      if (data.choices[0]?.finish_reason === 'length') throw new Error('reply cut off at the token limit');
       const raw = data.choices[0]?.message?.content || '';
       const parsed = JSON.parse(raw) as { answer: string; source_ids: string[]; needs_human: boolean; grounded: boolean };
       const sources: ChatSource[] = [];
@@ -352,7 +375,7 @@ async function answer(message: string, history: HistoryTurn[]): Promise<ChatResp
         // the common-questions file is not a page of its own, so it is not shown as a source
         if (chunk && !HIDDEN_SOURCE_DOCS.includes(chunk.doc) && !sources.some((s) => s.url === chunk.url)) sources.push({ title: chunk.title, category: chunk.category, url: chunk.url });
       }
-      parsed.answer = linkifyPaths(withoutDashes(parsed.answer.replace(/\\n/g, '\n').replace(/\s*[([]s\d+[)\]]/g, '')));
+      parsed.answer = linkifyPaths(withoutDashes(withoutLeakedFields(parsed.answer).replace(/\\n/g, '\n').replace(/\s*[([]s\d+[)\]]/g, '')));
       if (!parsed.answer.trim()) return NOT_FOUND;
       const aboutCustomers = CUSTOMERS_Q.test(message.toLowerCase());
       // Last safety net: if the answer still describes customers in the page's wording, use the approved answer.
@@ -372,8 +395,8 @@ async function answer(message: string, history: HistoryTurn[]): Promise<ChatResp
     } catch (err) {
       if (err instanceof OpenAI.APIError && err.status === 429) {
         noteRateLimitError(model, err);
-      } else if (i % 2 === 0 && err instanceof OpenAI.APIError && err.status === 400 && /tool/i.test(String(err.message))) {
-        console.warn(`[chat] ${model} tried to call a tool; asking again`);
+      } else if (i % 2 === 0 && err instanceof OpenAI.APIError && err.status === 400 && /tool|json/i.test(String(err.message))) {
+        console.warn(`[chat] ${model} returned an invalid reply (${String(err.message).slice(0, 60)}); asking again`);
         continue; // retry the same model once
       } else {
         console.error(`[chat] ${model} failed:`, err instanceof Error ? err.message.slice(0, 200) : err);
